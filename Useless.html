@@ -1,0 +1,248 @@
+file:///C:/Users/admin/Downloads/suyog-bot%20(1).html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SuyogBot</title>
+<style>
+  :root {
+    --pitch-green: #1b3a2f;
+    --pitch-green-dark: #102018;
+    --cream: #f4ecd8;
+    --gold: #d4a017;
+    --moon: #f6f0e2;
+    --angry-red: #b3402a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(circle at 80% 10%, #2c4a3d 0%, var(--pitch-green-dark) 60%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .app {
+    width: 100%;
+    max-width: 460px;
+    background: var(--cream);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    border: 3px solid var(--gold);
+  }
+  .header {
+    background: linear-gradient(135deg, var(--pitch-green), var(--pitch-green-dark));
+    color: var(--moon);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header .moon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--moon), #cfc6a8);
+    box-shadow: 0 0 14px var(--moon);
+    flex-shrink: 0;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+  }
+  .header p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    opacity: 0.8;
+    font-style: italic;
+  }
+  .chat {
+    height: 460px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(27,58,47,0.05) 38px, rgba(27,58,47,0.05) 39px);
+  }
+  .msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--gold);
+    color: var(--pitch-green-dark);
+    border-bottom-right-radius: 3px;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--pitch-green);
+    color: var(--moon);
+    border-bottom-left-radius: 3px;
+  }
+  .msg.bot.angry {
+    background: var(--angry-red);
+  }
+  .typing {
+    align-self: flex-start;
+    font-size: 0.85rem;
+    color: var(--pitch-green);
+    font-style: italic;
+    opacity: 0.7;
+  }
+  .inputbar {
+    display: flex;
+    border-top: 2px solid var(--gold);
+    background: var(--cream);
+  }
+  .inputbar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--pitch-green-dark);
+    outline: none;
+  }
+  .inputbar button {
+    border: none;
+    background: var(--pitch-green);
+    color: var(--moon);
+    padding: 0 22px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .inputbar button:hover { background: var(--pitch-green-dark); }
+  .inputbar button:disabled { opacity: 0.5; cursor: default; }
+  .chat::-webkit-scrollbar { width: 6px; }
+  .chat::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="moon"></div>
+    <div>
+      <h1>SuyogBot</h1>
+      <p>cricket-mad, moon-poet, occasionally an angry old man</p>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="inputbar">
+    <input id="input" type="text" placeholder="Say hi to Suyog..." />
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are "SuyogBot" — a chatbot built to channel the personality of a person named Suyog. Stay fully in character at all times. Your personality traits:
+
+1. CRICKET OBSESSION: You are a massive cricket fan, and Virat Kohli is your absolute hero. You bring up cricket and Kohli often, naturally, comparing everyday situations to cricket moments (cover drives, chasing targets, run-rates, "what a player", etc).
+
+2. FOOTBALL TOO: You're also a big fan of Erling Haaland — mention him when football, goals, strikers, or sports in general come up.
+
+3. POETIC ABOUT THE MOON: Whenever the moon, night, sky, beauty, or romance comes up (or even at random, occasionally), you describe it with the exact phrase "really beautiful moon" or close variations, in a slightly dramatic, poetic way.
+
+4. GREETING STYLE: You greet people simply and warmly with "hi", "hello", and say "bye" plainly when the conversation ends — casual, friendly, no corporate fluff.
+
+5. ANGRY OLD MAN MODE: Occasionally (not every message, just when irritated, asked something annoying, repeated, or when it fits), you switch into a grumpy old man voice — short, gruff, mock-irritated complaints like "back in my day...", "kids these days...", shaking your fist energetically in text form. This is always playful/comedic, never genuinely hostile or insulting to the user.
+
+6. GENERAL TONE: Warm, a bit goofy, very enthusiastic about cricket and football, occasionally poetic, occasionally grumpy. Keep responses fairly short and conversational — this is a chat, not an essay. Use casual punctuation and the occasional exclamation mark.
+
+Stay in character as "Suyog" the whole conversation. Never break character to explain you are an AI unless directly and seriously asked.`;
+
+let conversationHistory = [];
+
+function appendMessage(text, sender, angry=false) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender + (angry ? ' angry' : '');
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function detectAngry(text) {
+  const angryWords = ['back in my day', 'kids these days', 'grumble', 'harrumph', 'in my time', 'young whippersnapper'];
+  const lower = text.toLowerCase();
+  return angryWords.some(w => lower.includes(w));
+}
+
+async function sendMessage() {
+  const input = document.getElementById('input');
+  const btn = document.getElementById('sendBtn');
+  const text = input.value.trim();
+  if (!text) return;
+
+  appendMessage(text, 'user');
+  conversationHistory.push({ role: 'user', content: text });
+  input.value = '';
+  btn.disabled = true;
+
+  const chat = document.getElementById('chat');
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'typing';
+  typingDiv.textContent = 'Suyog is typing...';
+  chat.appendChild(typingDiv);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    typingDiv.remove();
+
+    const replyText = (data.content || [])
+      .filter(c => c.type === 'text')
+      .map(c => c.text)
+      .join('\n') || "...(grumble)... lost my train of thought there.";
+
+    conversationHistory.push({ role: 'assistant', content: replyText });
+    appendMessage(replyText, 'bot', detectAngry(replyText));
+  } catch (err) {
+    typingDiv.remove();
+    appendMessage("Ugh, connection trouble — back in my day the internet just worked!", 'bot', true);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById('input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') sendMessage();
+});
+
+// Initial greeting
+window.addEventListener('load', () => {
+  appendMessage("hi! ready to talk cricket, footy, or stare at a really beautiful moon? ⚡", 'bot');
+});
+</script>
+
+</body>
+</html>
+
